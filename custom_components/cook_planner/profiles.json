@@ -914,7 +914,100 @@
           ]
         }
       }
-    }
+    },
+      "fish": {
+        "name": "Fish",
+        "cuts": {
+          "salmon_side_recipe": {
+            "name": "Side of salmon, juniper cure · recipe",
+            "recipe": "6.1",
+            "pellets": "Apple",
+            "prep": "Skin-on side, pin bones out (about 1.2-1.5 kg). Cure: 150 g brown sugar, 150 g sea salt (1:1), 1 tbsp juniper berries lightly crushed, zest of 1 lemon. Topping: 2 tbsp chopped fresh dill, zest of 1 lemon, 1.5 tbsp drained capers. Cure 6 h, rinse and pat dry, 12 h uncovered in the fridge, top, smoke.",
+            "prep_steps": [
+              {
+                "key": "cure",
+                "name": "Dry cure",
+                "minutes": 360,
+                "icon": "salt",
+                "action": "Mix the sugar, salt, crushed juniper and lemon zest. Spread a third in a glass or plastic tray, lay the salmon skin-side down on it and pack the rest over the flesh, heavier on the thick end. Cover and refrigerate"
+              },
+              {
+                "key": "rinse",
+                "name": "Rinse & pat dry",
+                "minutes": 20,
+                "icon": "water",
+                "action": "Rinse every bit of cure off under cold water and pat completely dry with paper towel"
+              },
+              {
+                "key": "pellicle",
+                "name": "Dry in the fridge",
+                "minutes": 720,
+                "icon": "fridge",
+                "action": "Skin-side down on a rack over a tray, unwrapped, in the coldest part of the fridge until the surface is tacky (the pellicle)"
+              },
+              {
+                "key": "top",
+                "name": "Top the salmon",
+                "minutes": 15,
+                "icon": "herb",
+                "action": "Out of the fridge. Press the dill, lemon zest and capers over the top side. Load apple pellets and light the smoker next"
+              }
+            ],
+            "pull_c": 60,
+            "carryover_check_c": 62,
+            "safe_min_c": 60,
+            "probe_1_role": "Thick shoulder end",
+            "probe_2": {
+              "role": "Thin tail end",
+              "target_c": 55
+            },
+            "rest_min": 10,
+            "rest_note": "Rest on a rack for 10 min. Serve warm, or chill and serve cold (wrapped, keeps 3-4 days in the fridge).",
+            "time": {
+              "ref_kg": 1.3,
+              "weight_exponent": 0.3,
+              "ref_thickness_cm": 3.5
+            },
+            "notes": "Probe 1 mid-depth in the thickest part of the shoulder end; probe 2 in the thin tail as the second reference (it runs ahead). Pull at 60C for moist, flaky salmon; 63C is the conservative food-safety figure, 52-55C gives a silkier, just-set texture. White beads of albumin mean the pit is too hot - drop it. Enter the thickness at the thickest point: it sets the time better than weight.",
+            "stages": [
+              {
+                "key": "smoke",
+                "name": "Low smoke",
+                "icon": "smoke",
+                "pit_c": 80,
+                "until": {
+                  "probe_c": 40
+                },
+                "minutes": 60,
+                "enter": "Skin-side down on the grate (an oiled sheet of foil cut to the fish makes it easy to lift). Probe 1 in the thick shoulder end, probe 2 in the tail. Keep the lid shut.",
+                "prompts": [
+                  {
+                    "at_min": 30,
+                    "text": "Quick look for white albumin beading - if it's heavy, drop the pit 5C."
+                  }
+                ]
+              },
+              {
+                "key": "finish",
+                "name": "Finish",
+                "icon": "flame",
+                "pit_c": 107,
+                "until": {
+                  "pull": true
+                },
+                "minutes": 50,
+                "enter": "Pit up to 107C to finish.",
+                "prompts": [
+                  {
+                    "at_probe_c": 55,
+                    "text": "Nearly there: get the rack or board ready. A wide spatula or the foil lifts it in one piece."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
   },
   "wrap_methods": {
     "none": {

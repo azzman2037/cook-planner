@@ -60,7 +60,7 @@ class Cook:
 
 def test_guide_and_house_recipes_are_in_the_menu() -> None:
     ids = sorted(PROFILES.cut(m, c).recipe for m, c in RECIPES)
-    assert ids == ["1.1", "1.2", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "4.1", "5.1", "5.2"]
+    assert ids == ["1.1", "1.2", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "4.1", "5.1", "5.2", "6.1"]
     assert PROFILES.meats["sausages"] == "Sausages"
     assert PROFILES.meats["vegetables"] == "Vegetables"
 
@@ -366,3 +366,60 @@ def test_probe_dropout_holds_the_step_instead_of_skipping_it() -> None:
     assert c.run.index == 1  # the real temperature still moves it on
     saved = RecipeRun.from_dict(json.loads(json.dumps(c.run.as_dict())))
     assert saved.probe_lost_at is None
+
+
+# --- Prep steps (salmon cure) -------------------------------------------------
+
+from custom_components.cook_planner.planner import next_action  # noqa: E402
+
+
+def test_salmon_prep_schedule_ends_when_smoker_lit():
+    plan = _plan("fish", "salmon_side_recipe")
+    keys = [p.key for p in plan.prep]
+    assert keys == ["cure", "rinse", "pellicle", "top"]
+    assert plan.prep[-1].end == plan.start_by
+    for a, b in zip(plan.prep, plan.prep[1:]):
+        assert a.end == b.start
+    # 6 h cure + 20 min + 12 h fridge + 15 min before the smoker is lit
+    assert (plan.start_by - plan.prep_start) == timedelta(hours=18, minutes=35)
+    d = plan.as_dict()
+    assert d["prep_start"] == plan.prep_start.isoformat()
+    assert [s["name"] for s in d["prep_schedule"]][0] == "Dry cure"
+    # Prep phases stay out of ``phases`` so the dashboard's phase_index is unchanged.
+    assert plan.phases[0].key == "preheat"
+
+
+def test_salmon_advice_walks_through_prep():
+    plan = _plan("fish", "salmon_side_recipe")
+    before = plan.prep_start - timedelta(hours=1)
+    text, _ = next_action(plan, stage="planned", probe_c=None, pit_c=None, wrapped=False, fc=None, now=before)
+    assert text.startswith("Dry cure at")
+    during = plan.prep[2].start + timedelta(hours=1)
+    text, _ = next_action(plan, stage="planned", probe_c=None, pit_c=None, wrapped=False, fc=None, now=during)
+    assert text.startswith("Dry in the fridge until")
+    after = plan.start_by + timedelta(minutes=1)
+    text, _ = next_action(plan, stage="planned", probe_c=None, pit_c=None, wrapped=False, fc=None, now=after)
+    assert text.startswith("Light the smoker")
+
+
+def test_salmon_pull_needs_both_probes_and_thickness_scales():
+    prof = PROFILES.cut("fish", "salmon_side_recipe")
+    assert prof.pull_c == 60 and prof.probe_2_target_c == 55
+    thin = build_plan(PROFILES, prof, weight_kg=1.3, serve_by=T0 + timedelta(days=2), now=T0, thickness_cm=2.5)
+    thick = build_plan(PROFILES, prof, weight_kg=1.3, serve_by=T0 + timedelta(days=2), now=T0, thickness_cm=4.5)
+    assert thin.cook_minutes < thick.cook_minutes
+    c = Cook(_plan("fish", "salmon_side_recipe"))
+    c.tick(0, advance=True)  # meat on -> low smoke
+    c.tick(70, p1=41.0, p2=48.0)
+    c.tick(40, p1=61.0, p2=50.0)
+    assert c.run.ready is False  # tail still under 55C
+    c.tick(5, p1=61.5, p2=56.0)
+    assert c.run.ready is True
+
+
+def test_prep_steps_rejects_bad_minutes():
+    raw = json.loads(PATH.read_text())
+    bad = copy.deepcopy(raw)
+    bad["meats"]["fish"]["cuts"]["salmon_side_recipe"]["prep_steps"][0]["minutes"] = 0
+    with pytest.raises(ProfileError):
+        parse_profiles(bad)

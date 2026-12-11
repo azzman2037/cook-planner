@@ -47,6 +47,8 @@ KEEP_WARM_MAX_H: Final = 4
 
 EVENT_PROMPT: Final = "cook_planner_prompt"
 # Legacy (non-recipe) advice that warrants a phone notification, keyed by prefix.
+PREP_PROMPT_WINDOW_MIN: Final = 15
+
 NOTIFY_PREFIXES: Final = {
     "Pit is u": "Smoker up to temp",
     "Flip now": "Flip it",

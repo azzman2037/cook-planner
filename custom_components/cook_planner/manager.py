@@ -34,6 +34,7 @@ from .const import (
     LOG_KEEP,
     LOGGER,
     NOTIFY_PREFIXES,
+    PREP_PROMPT_WINDOW_MIN,
     RATE_MIN_SPAN_MIN,
     RATE_WINDOW_MIN,
     SAMPLE_KEEP_MIN,
@@ -154,6 +155,7 @@ class CookManager:
         self._last_auto_pit: float | None = None
         self._last_notify_key: str | None = None
         self._primed = False
+        self._prep_fired: set[str] = set()
 
     # ------------------------------------------------------------------ setup
 
@@ -542,7 +544,10 @@ class CookManager:
                 wrapped=self.wrapped_at is not None,
                 fc=self.forecast,
                 elapsed_min=elapsed,
+                now=now,
             )
+            if self.stage == STAGE_PLANNED:
+                events.extend(self._prep_events(plan, now))
         events.extend(self._watch_shutdown(now))
         self._notify_events(events)
         if self._pending_shutdown:
@@ -666,6 +671,22 @@ class CookManager:
             return True  # a plain sensor: assume the cook runs the heat
         state = self.hass.states.get(self.pit_entity)
         return state is not None and state.state == "heat"
+
+    def _prep_events(self, plan: Plan, now: datetime) -> list[RecipeEvent]:
+        """One prompt as each prep step starts (cure, rinse, dry...).
+
+        Only inside the first PREP_PROMPT_WINDOW_MIN of a step, so a plan made
+        part-way through prep, or a restart, does not replay old steps.
+        """
+        current, upcoming = plan.prep_step_at(now)
+        if current is None:
+            return []
+        key = f"prep_{current.key}@{current.start.isoformat()}"
+        if key in self._prep_fired or (now - current.start).total_seconds() > PREP_PROMPT_WINDOW_MIN * 60:
+            return []
+        self._prep_fired.add(key)
+        then = f" Next: {upcoming.name.lower()} at {upcoming.start:%a %H:%M}." if upcoming else ""
+        return [RecipeEvent(key, "prompt", current.name, f"{current.action} ({current.exit}).{then}")]
 
     def _notify_events(self, events: list[RecipeEvent]) -> None:
         """Fire cook_planner_prompt for recipe events and for legacy advice changes."""

@@ -71,6 +71,7 @@ class CutSelect(CookPlannerEntity, SelectEntity):
                     "recipe": c.recipe if c.is_recipe else None,
                     "pellets": c.pellets or None,
                     "prep": c.prep or None,
+                    "prep_steps": [{"name": ps.name, "minutes": ps.minutes} for ps in c.prep_steps] or None,
                     "uses_probe": c.uses_probe,
                     "steps": len(c.stages) or None,
                     "pit_c": c.pit_c,

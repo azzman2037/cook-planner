@@ -29,7 +29,7 @@ ALL_CUTS = [(m, c) for m, cuts in PROFILES.cuts.items() for c in cuts]
 
 def test_profile_table_covers_requested_meats() -> None:
     assert set(PROFILES.cuts) == {
-        "chicken", "beef_brisket", "pork_shoulder", "lamb_shoulder", "sausages", "vegetables"
+        "chicken", "beef_brisket", "pork_shoulder", "lamb_shoulder", "sausages", "vegetables", "fish"
     }
     assert set(PROFILES.cuts["chicken"]) == {
         "thigh", "thigh_fillet", "thigh_fillet_quick", "breast", "whole_butterflied", "whole",

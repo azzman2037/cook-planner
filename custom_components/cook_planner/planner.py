@@ -103,6 +103,21 @@ class RecipeStage:
 
 
 @dataclass(frozen=True)
+class PrepStep:
+    """A timed step before the smoker is lit (cure, rinse, dry in the fridge...).
+
+    Prep steps run back to back and end when the smoker should be lit, so a
+    plan can say when to start the cure for a given serve time.
+    """
+
+    key: str
+    name: str
+    minutes: float
+    action: str
+    icon: str = "prep"
+
+
+@dataclass(frozen=True)
 class CutProfile:
     """Everything the planner needs to know about one meat + cut."""
 
@@ -138,6 +153,7 @@ class CutProfile:
     rest_note: str = ""
     uses_probe: bool = True
     stages: tuple[RecipeStage, ...] = ()
+    prep_steps: tuple[PrepStep, ...] = ()
 
     @property
     def is_recipe(self) -> bool:
@@ -173,6 +189,25 @@ def _req(data: dict[str, Any], key: str, where: str) -> Any:
     if key not in data:
         raise ProfileError(f"{where}: missing '{key}'")
     return data[key]
+
+
+def _parse_prep_steps(c: dict[str, Any], where: str) -> tuple[PrepStep, ...]:
+    steps = []
+    for i, ps in enumerate(c.get("prep_steps", [])):
+        pw = f"{where}.prep_steps[{i}]"
+        minutes = float(_req(ps, "minutes", pw))
+        if minutes <= 0:
+            raise ProfileError(f"{pw}: minutes must be positive")
+        steps.append(
+            PrepStep(
+                key=ps.get("key", f"prep{i + 1}"),
+                name=_req(ps, "name", pw),
+                minutes=minutes,
+                action=_req(ps, "action", pw),
+                icon=ps.get("icon", "prep"),
+            )
+        )
+    return tuple(steps)
 
 
 def parse_profiles(raw: dict[str, Any]) -> Profiles:
@@ -232,6 +267,8 @@ def parse_profiles(raw: dict[str, Any]) -> Profiles:
                 curve=curve,
                 stall_c=(float(stall[0]), float(stall[1])) if stall else None,
                 notes=c.get("notes", ""),
+                prep=c.get("prep", ""),
+                prep_steps=_parse_prep_steps(c, where),
             )
     return Profiles(meats, cuts, wraps, float(raw.get("preheat_min", 20)))
 
@@ -333,6 +370,18 @@ class Plan:
     late_by_min: float
     phases: tuple[Phase, ...] = field(default_factory=tuple)
     stage_minutes: tuple[float, ...] = ()
+    prep: tuple[Phase, ...] = ()
+
+    @property
+    def prep_start(self) -> datetime | None:
+        """When the first prep step (e.g. the cure) has to begin."""
+        return self.prep[0].start if self.prep else None
+
+    def prep_step_at(self, when: datetime) -> tuple[Phase | None, Phase | None]:
+        """Return (prep step under way, next prep step) at a wall-clock time."""
+        current = next((ph for ph in self.prep if ph.start <= when < ph.end), None)
+        upcoming = next((ph for ph in self.prep if ph.start > when), None)
+        return current, upcoming
 
     @property
     def cook_minutes(self) -> float:
@@ -409,7 +458,21 @@ class Plan:
             "rest_note": self.profile.rest_note or None,
             "uses_probe": self.profile.uses_probe,
             "steps": len(self.profile.stages) or None,
+            "prep_start": self.prep_start.isoformat() if self.prep_start else None,
+            "prep_schedule": [p.as_dict() for p in self.prep] or None,
         }
+
+
+def _prep_phases(profile: CutProfile, start_by: datetime) -> tuple[Phase, ...]:
+    """Lay the prep steps back to back so the last one ends as the smoker is lit."""
+    total = sum(ps.minutes for ps in profile.prep_steps)
+    t = start_by - timedelta(minutes=total)
+    out = []
+    for ps in profile.prep_steps:
+        end = t + timedelta(minutes=ps.minutes)
+        out.append(Phase(ps.key, ps.name, t, end, None, _span(ps.minutes), ps.action, ps.icon))
+        t = end
+    return tuple(out)
 
 
 def estimate_unwrapped_hours(profile: CutProfile, weight_kg: float, thickness_cm: float | None) -> float:
@@ -473,6 +536,7 @@ def build_plan(
         meat_on=meat_on,
         pull_at=pull_at,
         late_by_min=late_by,
+        prep=_prep_phases(profile, start_by),
     )
     return _with_phases(plan, profiles)
 
@@ -637,10 +701,19 @@ def next_action(
     wrapped: bool,
     fc: Forecast | None,
     elapsed_min: float | None = None,
+    now: datetime | None = None,
 ) -> tuple[str, float | None]:
     """Return (advice text, recommended pit setpoint)."""
     p = plan.profile
     low, high = p.pit_band_c
+    if stage == "planned" and plan.prep and now is not None and now < plan.start_by:
+        current, upcoming = plan.prep_step_at(now)
+        light = f"light the smoker {plan.start_by:%a %H:%M}"
+        if current is not None:
+            nxt = f"; {upcoming.name.lower()} at {upcoming.start:%a %H:%M}" if upcoming else ""
+            return f"{current.name} until {current.end:%a %H:%M}{nxt}; {light}", p.pit_c
+        if upcoming is not None:
+            return f"{upcoming.name} at {upcoming.start:%a %H:%M}, {light}", p.pit_c
     if stage == "planned":
         late = f" (already {plan.late_by_min:.0f} min late for the serve time)" if plan.late_by_min else ""
         return f"Light the smoker at {plan.start_by:%H:%M} and set {p.pit_c:g}C{late}", p.pit_c
@@ -804,6 +877,7 @@ def _parse_recipe(meat_key: str, meat_name: str, cut_key: str, c: dict[str, Any]
         rest_note=c.get("rest_note", ""),
         uses_probe=uses_probe,
         stages=tuple(stages),
+        prep_steps=_parse_prep_steps(c, where),
     )
 
 
@@ -926,6 +1000,7 @@ def _build_recipe_plan(
         late_by_min=late_by,
         phases=tuple(phases),
         stage_minutes=stage_min,
+        prep=_prep_phases(profile, start_by),
     )
 
 

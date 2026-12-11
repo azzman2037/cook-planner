@@ -9,7 +9,7 @@ It works with any smoker that exposes a pit temperature (climate or sensor) and
 meat-probe temperature sensors. Built for a Green Mountain Grills Jim Bowie via
 the [GMG integration](https://github.com/azzman2037/Green-Mountain-Grills), forked from HallyAus.
 
-**Status: v0.2.** Plans, tracks and (optionally) sets the pit temperature at each
+**Status: v0.5.** Plans, tracks and (optionally) sets the pit temperature at each
 step. Ignition always stays with you.
 
 ## Cuts (starting profiles)
@@ -22,6 +22,7 @@ step. Ignition always stays with you.
 | Lamb | Shoulder (bone-in), **Rack, reverse-seared** (3.1), **8-hour pulled shoulder** (3.2) |
 | Sausages | **Slow-smoked snags & brats** (4.1) |
 | Vegetables | **Hasselback potatoes** (5.1), **Balsamic veg medley** (5.2) |
+| Fish | **Side of salmon, juniper cure** (6.1) |
 
 ### Staged recipes (v0.2)
 Recipes from the GMG Master Pitmaster Guide are profiles with a `stages` list. Each
@@ -57,6 +58,16 @@ allowed adjustment band, wrap point, pull temperature, rest/hold, a reference
 weight and time, and a planned probe curve. The numbers are starting points;
 every finished cook is logged (`sensor.cook_planner_cook_log`) with planned vs
 actual hours so the profiles can be re-fitted from your own cooks.
+
+### Prep steps (v0.5)
+A profile can carry `prep_steps`: timed steps before the smoker is lit, each with
+`name`, `minutes` and `action` (optional `key`, `icon`). They run back to back and
+end at **start by**, so the plan shows when to begin, e.g. the salmon recipe's 6 h
+cure, rinse, 12 h uncovered in the fridge and topping, working back from the serve
+time. They are in the plan sensor's `prep_schedule` and `prep_start` attributes (not
+in `phases`, so `phase_index` is unchanged). While the plan waits, Next action names
+the current or next prep step, and each step start fires a `cook_planner_prompt`
+(only in its first 15 minutes, so a late plan or a restart doesn't replay old steps).
 
 ### Keep warm (v0.3)
 **Keep warm** holds the grill at the **Keep warm** temperature (65-95 °C, default

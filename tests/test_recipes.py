@@ -60,7 +60,7 @@ class Cook:
 
 def test_guide_and_house_recipes_are_in_the_menu() -> None:
     ids = sorted(PROFILES.cut(m, c).recipe for m, c in RECIPES)
-    assert ids == ["1.1", "1.2", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "4.1", "5.1", "5.2", "6.1"]
+    assert ids == ["1.1", "1.2", "2.1", "2.2", "2.3", "2.4", "3.1", "3.2", "4.1", "5.1", "5.2", "6.1", "6.2"]
     assert PROFILES.meats["sausages"] == "Sausages"
     assert PROFILES.meats["vegetables"] == "Vegetables"
 
@@ -423,3 +423,19 @@ def test_prep_steps_rejects_bad_minutes():
     bad["meats"]["fish"]["cuts"]["salmon_side_recipe"]["prep_steps"][0]["minutes"] = 0
     with pytest.raises(ProfileError):
         parse_profiles(bad)
+
+
+def test_octopus_grill_is_short_and_probe_pulled():
+    plan = _plan("fish", "octopus_grilled_recipe")
+    assert [p.key for p in plan.prep] == ["braise", "chill", "oil"]
+    assert plan.prep[-1].end == plan.start_by
+    assert 7 <= plan.cook_minutes <= 10
+    assert plan.profile.pit_band_c == (260, 260)
+    c = Cook(plan)
+    c.tick(0, advance=True)
+    c.tick(5, p1=40.0, p2=45.0)
+    assert c.run.index == 1  # flipped after 4 min
+    c.tick(3, p1=66.0, p2=58.0)
+    assert c.run.ready is False
+    c.tick(1, p1=67.0, p2=61.0)
+    assert c.run.ready is True

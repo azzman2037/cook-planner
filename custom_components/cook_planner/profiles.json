@@ -915,99 +915,172 @@
         }
       }
     },
-      "fish": {
-        "name": "Fish",
-        "cuts": {
-          "salmon_side_recipe": {
-            "name": "Side of salmon, juniper cure · recipe",
-            "recipe": "6.1",
-            "pellets": "Apple",
-            "prep": "Skin-on side, pin bones out (about 1.2-1.5 kg). Cure: 150 g brown sugar, 150 g sea salt (1:1), 1 tbsp juniper berries lightly crushed, zest of 1 lemon. Topping: 2 tbsp chopped fresh dill, zest of 1 lemon, 1.5 tbsp drained capers. Cure 6 h, rinse and pat dry, 12 h uncovered in the fridge, top, smoke.",
-            "prep_steps": [
-              {
-                "key": "cure",
-                "name": "Dry cure",
-                "minutes": 360,
-                "icon": "salt",
-                "action": "Mix the sugar, salt, crushed juniper and lemon zest. Spread a third in a glass or plastic tray, lay the salmon skin-side down on it and pack the rest over the flesh, heavier on the thick end. Cover and refrigerate"
-              },
-              {
-                "key": "rinse",
-                "name": "Rinse & pat dry",
-                "minutes": 20,
-                "icon": "water",
-                "action": "Rinse every bit of cure off under cold water and pat completely dry with paper towel"
-              },
-              {
-                "key": "pellicle",
-                "name": "Dry in the fridge",
-                "minutes": 720,
-                "icon": "fridge",
-                "action": "Skin-side down on a rack over a tray, unwrapped, in the coldest part of the fridge until the surface is tacky (the pellicle)"
-              },
-              {
-                "key": "top",
-                "name": "Top the salmon",
-                "minutes": 15,
-                "icon": "herb",
-                "action": "Out of the fridge. Press the dill, lemon zest and capers over the top side. Load apple pellets and light the smoker next"
-              }
-            ],
-            "pull_c": 60,
-            "carryover_check_c": 62,
-            "safe_min_c": 60,
-            "probe_1_role": "Thick shoulder end",
-            "probe_2": {
-              "role": "Thin tail end",
-              "target_c": 55
+    "fish": {
+      "name": "Fish",
+      "cuts": {
+        "salmon_side_recipe": {
+          "name": "Side of salmon, juniper cure · recipe",
+          "recipe": "6.1",
+          "pellets": "Apple",
+          "prep": "Skin-on side, pin bones out (about 1.2-1.5 kg). Cure: 150 g brown sugar, 150 g sea salt (1:1), 1 tbsp juniper berries lightly crushed, zest of 1 lemon. Topping: 2 tbsp chopped fresh dill, zest of 1 lemon, 1.5 tbsp drained capers. Cure 6 h, rinse and pat dry, 12 h uncovered in the fridge, top, smoke.",
+          "prep_steps": [
+            {
+              "key": "cure",
+              "name": "Dry cure",
+              "minutes": 360,
+              "icon": "salt",
+              "action": "Mix the sugar, salt, crushed juniper and lemon zest. Spread a third in a glass or plastic tray, lay the salmon skin-side down on it and pack the rest over the flesh, heavier on the thick end. Cover and refrigerate"
             },
-            "rest_min": 10,
-            "rest_note": "Rest on a rack for 10 min. Serve warm, or chill and serve cold (wrapped, keeps 3-4 days in the fridge).",
-            "time": {
-              "ref_kg": 1.3,
-              "weight_exponent": 0.3,
-              "ref_thickness_cm": 3.5
+            {
+              "key": "rinse",
+              "name": "Rinse & pat dry",
+              "minutes": 20,
+              "icon": "water",
+              "action": "Rinse every bit of cure off under cold water and pat completely dry with paper towel"
             },
-            "notes": "Probe 1 mid-depth in the thickest part of the shoulder end; probe 2 in the thin tail as the second reference (it runs ahead). Pull at 60C for moist, flaky salmon; 63C is the conservative food-safety figure, 52-55C gives a silkier, just-set texture. White beads of albumin mean the pit is too hot - drop it. Enter the thickness at the thickest point: it sets the time better than weight.",
-            "stages": [
-              {
-                "key": "smoke",
-                "name": "Low smoke",
-                "icon": "smoke",
-                "pit_c": 80,
-                "until": {
-                  "probe_c": 40
-                },
-                "minutes": 60,
-                "enter": "Skin-side down on the grate (an oiled sheet of foil cut to the fish makes it easy to lift). Probe 1 in the thick shoulder end, probe 2 in the tail. Keep the lid shut.",
-                "prompts": [
-                  {
-                    "at_min": 30,
-                    "text": "Quick look for white albumin beading - if it's heavy, drop the pit 5C."
-                  }
-                ]
+            {
+              "key": "pellicle",
+              "name": "Dry in the fridge",
+              "minutes": 720,
+              "icon": "fridge",
+              "action": "Skin-side down on a rack over a tray, unwrapped, in the coldest part of the fridge until the surface is tacky (the pellicle)"
+            },
+            {
+              "key": "top",
+              "name": "Top the salmon",
+              "minutes": 15,
+              "icon": "herb",
+              "action": "Out of the fridge. Press the dill, lemon zest and capers over the top side. Load apple pellets and light the smoker next"
+            }
+          ],
+          "pull_c": 60,
+          "carryover_check_c": 62,
+          "safe_min_c": 60,
+          "probe_1_role": "Thick shoulder end",
+          "probe_2": {
+            "role": "Thin tail end",
+            "target_c": 55
+          },
+          "rest_min": 10,
+          "rest_note": "Rest on a rack for 10 min. Serve warm, or chill and serve cold (wrapped, keeps 3-4 days in the fridge).",
+          "time": {
+            "ref_kg": 1.3,
+            "weight_exponent": 0.3,
+            "ref_thickness_cm": 3.5
+          },
+          "notes": "Probe 1 mid-depth in the thickest part of the shoulder end; probe 2 in the thin tail as the second reference (it runs ahead). Pull at 60C for moist, flaky salmon; 63C is the conservative food-safety figure, 52-55C gives a silkier, just-set texture. White beads of albumin mean the pit is too hot - drop it. Enter the thickness at the thickest point: it sets the time better than weight.",
+          "stages": [
+            {
+              "key": "smoke",
+              "name": "Low smoke",
+              "icon": "smoke",
+              "pit_c": 80,
+              "until": {
+                "probe_c": 40
               },
-              {
-                "key": "finish",
-                "name": "Finish",
-                "icon": "flame",
-                "pit_c": 107,
-                "until": {
-                  "pull": true
-                },
-                "minutes": 50,
-                "enter": "Pit up to 107C to finish.",
-                "prompts": [
-                  {
-                    "at_probe_c": 55,
-                    "text": "Nearly there: get the rack or board ready. A wide spatula or the foil lifts it in one piece."
-                  }
-                ]
-              }
-            ]
-          }
+              "minutes": 60,
+              "enter": "Skin-side down on the grate (an oiled sheet of foil cut to the fish makes it easy to lift). Probe 1 in the thick shoulder end, probe 2 in the tail. Keep the lid shut.",
+              "prompts": [
+                {
+                  "at_min": 30,
+                  "text": "Quick look for white albumin beading - if it's heavy, drop the pit 5C."
+                }
+              ]
+            },
+            {
+              "key": "finish",
+              "name": "Finish",
+              "icon": "flame",
+              "pit_c": 107,
+              "until": {
+                "pull": true
+              },
+              "minutes": 50,
+              "enter": "Pit up to 107C to finish.",
+              "prompts": [
+                {
+                  "at_probe_c": 55,
+                  "text": "Nearly there: get the rack or board ready. A wide spatula or the foil lifts it in one piece."
+                }
+              ]
+            }
+          ]
+        },
+        "octopus_grilled_recipe": {
+          "name": "Octopus, braised then grilled · recipe",
+          "recipe": "6.2",
+          "pellets": "Oak or apple (a hot, fast cook - little smoke)",
+          "prep": "Whole octopus (about 1.5 kg), cleaned. Braise in brine, covered, at 170C for 2 h until a knife slides into the thickest tentacle, then refrigerate overnight. To grill: cut the tentacles off the head, pat dry, coat in olive oil.",
+          "prep_steps": [
+            {
+              "key": "braise",
+              "name": "Braise",
+              "minutes": 120,
+              "icon": "pot",
+              "action": "Octopus in the brine, covered, in a 170C oven until a knife slides easily into the thickest tentacle"
+            },
+            {
+              "key": "chill",
+              "name": "Chill overnight",
+              "minutes": 720,
+              "icon": "fridge",
+              "action": "Cool for up to an hour, then refrigerate covered overnight - it firms up and grills cleaner"
+            },
+            {
+              "key": "oil",
+              "name": "Out & oil",
+              "minutes": 20,
+              "icon": "oil",
+              "action": "Out of the fridge. Cut the tentacles from the head, pat dry and coat well in olive oil. Set the GMG to 260C next"
+            }
+          ],
+          "pull_c": 65,
+          "safe_min_c": 65,
+          "probe_1_role": "Thickest tentacle (near the head end)",
+          "probe_2": {
+            "role": "Second tentacle",
+            "target_c": 60
+          },
+          "rest_min": 2,
+          "rest_note": "Rest 2 min, slice into thick coins and finish with a drizzle of olive oil.",
+          "time": {
+            "ref_kg": 1.5,
+            "weight_exponent": 0.1
+          },
+          "notes": "Already braised, so the grill is only for char and heat: 3-4 min a side on a very hot grate. Pull when the thickest tentacle reads 65C and the second 60C; reheating guidance for cooked food is 75C if you want the strict figure, and braised octopus takes it without toughening. Probes slip out of tentacles - push them in lengthwise from the cut end and re-seat after the flip.",
+          "stages": [
+            {
+              "key": "sear1",
+              "name": "Char side 1",
+              "icon": "flame",
+              "pit_c": 260,
+              "until": {
+                "minutes": 4
+              },
+              "minutes": 4,
+              "enter": "Oiled tentacles straight onto the hot grate, lid closed. Probe 1 lengthwise into the thickest tentacle, probe 2 into another."
+            },
+            {
+              "key": "sear2",
+              "name": "Flip & char",
+              "icon": "flame",
+              "pit_c": 260,
+              "until": {
+                "pull": true
+              },
+              "minutes": 4,
+              "enter": "Flip once they release from the grate; re-seat the probes. Lid closed.",
+              "prompts": [
+                {
+                  "at_probe_c": 55,
+                  "text": "Almost hot through - warm the plate and have the olive oil ready."
+                }
+              ]
+            }
+          ]
         }
       }
+    }
   },
   "wrap_methods": {
     "none": {

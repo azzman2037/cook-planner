@@ -22,7 +22,7 @@ step. Ignition always stays with you.
 | Lamb | Shoulder (bone-in), **Rack, reverse-seared** (3.1), **8-hour pulled shoulder** (3.2) |
 | Sausages | **Slow-smoked snags & brats** (4.1) |
 | Vegetables | **Hasselback potatoes** (5.1), **Balsamic veg medley** (5.2) |
-| Fish | **Side of salmon, juniper cure** (6.1) |
+| Fish | **Side of salmon, juniper cure** (6.1), **Octopus, braised then grilled** (6.2) |
 
 ### Staged recipes (v0.2)
 Recipes from the GMG Master Pitmaster Guide are profiles with a `stages` list. Each
